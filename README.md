@@ -22,6 +22,13 @@ https://nicolinenv.github.io/SEM_3_Portfolio_Project/
 
 ---
 
+## IMPORTANT NOTE - 10th december 2026
+
+`/database/merge_families.sql` was added later, when the frontend was developed.
+This schema has to be run separately, after `schema.sql`.
+
+---
+
 # Architecture
 
 ## System Overview
