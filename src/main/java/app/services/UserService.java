@@ -32,14 +32,18 @@ public class UserService {
     }
 
     public UserDTO register(String username, String email, String rawPassword) {
+        String normalizedEmail = email.trim().toLowerCase();
+
         if (userDAO.findByUsername(username).isPresent()) {
             throw new ApiException(HttpStatus.CONFLICT, "Username already in use: " + username);
-        } if (userDAO.findByEmail(email).isPresent()) {
-            throw new ApiException(HttpStatus.CONFLICT, "Email already in use: " + email);
+        }
+
+        if (userDAO.findByEmail(normalizedEmail).isPresent()) {
+            throw new ApiException(HttpStatus.CONFLICT, "Email already in use: " + normalizedEmail);
         }
 
         String hashedPassword = BCrypt.hashpw(rawPassword, BCrypt.gensalt());
-        User savedUser = userDAO.create(new User(username, email, hashedPassword));
+        User savedUser = userDAO.create(new User(username, normalizedEmail, hashedPassword));
         logger.info("New user created: {}", username);
         return UserDTO.fromEntity(savedUser);
     }

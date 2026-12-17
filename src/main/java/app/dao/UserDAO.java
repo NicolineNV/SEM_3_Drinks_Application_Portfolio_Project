@@ -29,9 +29,9 @@ public class UserDAO extends AbstractDAO<User, Long> {
 
     public Optional<User> findByEmail(String email) {
         try (EntityManager em = emf.createEntityManager()) {
-            String jpql = "SELECT u FROM User u WHERE u.email = :email";
+            String jpql = "SELECT u FROM User u WHERE LOWER(u.email) = :email";
             List<User> results = em.createQuery(jpql, User.class)
-                    .setParameter("email", email)
+                    .setParameter("email", email.trim().toLowerCase())
                     .getResultList();
             return results.stream().findFirst();
         }
