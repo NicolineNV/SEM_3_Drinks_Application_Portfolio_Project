@@ -18,11 +18,13 @@ import java.util.Map;
 public class AdminCocktailTest extends RestTestBase {
 
     private Long familyId;
+    private Long familyIdAlcoholFree;
     private Long spiritId;
 
     @BeforeEach
     void seed() {
         familyId = new CocktailFamilyDAO(emf).create(new CocktailFamily("Classics", "x")).getId();
+        familyIdAlcoholFree = new  CocktailFamilyDAO(emf).create(new CocktailFamily("Alcohol-Free", "x")).getId();
         spiritId = new SpiritDAO(emf).create(new Spirit("Rum", "x")).getId();
     }
 
@@ -86,6 +88,17 @@ public class AdminCocktailTest extends RestTestBase {
         given().header("Authorization", bearer(token)).contentType(ContentType.JSON)
                 .body(Map.of("description", "d", "instructions", "i",
                         "cocktailFamilyId", familyId, "spiritId", spiritId))
+                .when().post("/cocktails")
+                .then().statusCode(400);
+    }
+
+    @Test // Test that a cocktail with Alcohol-Free family chosen, can not have a spirit, and will return 400 (BAD REQUEST)
+    void alcoholFreeFamilyNoSpirit() {
+        String token = tokenFor("admin", Role.ADMIN);
+
+        given().header("Authorization", bearer(token)).contentType(ContentType.JSON)
+                .body(Map.of("name", "Alcohol-Free Drink", "description", "d", "instructions", "i",
+                        "cocktailFamilyId", familyIdAlcoholFree, "spiritId", spiritId))
                 .when().post("/cocktails")
                 .then().statusCode(400);
     }

@@ -23,6 +23,8 @@ public class CocktailService {
     private final GarnishDAO garnishDAO;
     private final UserService userService;
 
+    private static final String ALCOHOL_FREE_FAMILY = "Alcohol-Free";
+
     public CocktailService() {
 
         this.cocktailDAO = new CocktailDAO();
@@ -80,6 +82,13 @@ public class CocktailService {
         CocktailFamily family = cocktailFamilyDAO.getById(request.getCocktailFamilyId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,
                         "Cocktail-family does not exist: " + request.getCocktailFamilyId()));
+
+        if (ALCOHOL_FREE_FAMILY.equals(family.getName())
+                && (request.getSpiritId() != null || request.getLiqueurId() != null)) {
+
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Alcohol-free drinks can't contain spirit or liqueur");
+        }
 
         Cocktail cocktail = new Cocktail(request.getName(), request.getDescription(),
                 request.getInstructions(), family);
